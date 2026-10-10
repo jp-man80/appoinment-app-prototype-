@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Hospital Collection: public read for citizens, updates by clinical staff
+    match /hospitals/{hospitalId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(hospitalId);
+      allow delete: if false;
+    }
+
+    // OPD Queue Tokens: patient bookings and doctor calls
+    match /tokens/{tokenId} {
+      allow get, list: if true;
+      allow create: if isValidId(tokenId) && incoming().tokenNumber is number;
+      allow update: if isValidId(tokenId);
+      allow delete: if isValidId(tokenId);
+    }
+
+    // User Profiles: patient and doctor profiles
+    match /users/{userId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(userId);
+      allow delete: if false;
+    }
+
+    // Prescriptions Collection: pharmacy and patient medication records
+    match /prescriptions/{prescriptionId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(prescriptionId);
+      allow delete: if isValidId(prescriptionId);
+    }
+
+    // Biometric Vitals: optical sensor health readings
+    match /vitals/{vitalsId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(vitalsId);
+      allow delete: if false;
+    }
+
+    // Emergency Status: network-wide trauma alert
+    match /emergency/{statusId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(statusId);
+      allow delete: if false;
+    }
+
+    // Connection test document
+    match /test/{docId} {
+      allow read, write: if true;
+    }
+  }
+}

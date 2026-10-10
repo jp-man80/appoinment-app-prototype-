@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "Hospital": {
+      "title": "Hospital",
+      "description": "Represents a healthcare facility in the Karur district OPD network.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 128 },
+        "nameTa": { "type": "string", "maxLength": 128 },
+        "address": { "type": "string", "maxLength": 256 },
+        "addressTa": { "type": "string", "maxLength": 256 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "currentToken": { "type": "number" },
+        "estimatedWaitMins": { "type": "number" },
+        "activeDoctorsCount": { "type": "number" },
+        "icuBedsAvailable": { "type": "number" },
+        "ventilatorsAvailable": { "type": "number" },
+        "isLive": { "type": "boolean" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name", "nameTa", "currentToken", "estimatedWaitMins"]
+    },
+    "QueueToken": {
+      "title": "QueueToken",
+      "description": "An outpatient department appointment token issued to a patient.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "tokenNumber": { "type": "number" },
+        "hospitalId": { "type": "string", "maxLength": 64 },
+        "hospitalName": { "type": "string", "maxLength": 128 },
+        "doctorName": { "type": "string", "maxLength": 128 },
+        "roomNumber": { "type": "string", "maxLength": 64 },
+        "patientName": { "type": "string", "maxLength": 128 },
+        "patientAge": { "type": "number" },
+        "patientGender": { "type": "string", "enum": ["Female", "Male", "Other"] },
+        "symptoms": { "type": "string", "maxLength": 512 },
+        "estimatedWaitMinutes": { "type": "number" },
+        "aheadInQueue": { "type": "number" },
+        "timeSlot": { "type": "string", "maxLength": 64 },
+        "date": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["waiting", "serving", "completed", "cancelled"] },
+        "createdAt": { "type": "string" },
+        "userId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "tokenNumber", "hospitalId", "patientName", "status"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Patient or medical staff identity and credential profile.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 128 },
+        "nameTa": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["patient", "doctor"] },
+        "phone": { "type": "string", "maxLength": 32 },
+        "abhaId": { "type": "string", "maxLength": 64 },
+        "doctorLicenseNumber": { "type": "string", "maxLength": 64 },
+        "city": { "type": "string", "maxLength": 64 },
+        "avatarText": { "type": "string", "maxLength": 8 }
+      },
+      "required": ["id", "name", "phone", "role"]
+    },
+    "Prescription": {
+      "title": "Prescription",
+      "description": "Patient digital prescription record and medication checklist.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "patientName": { "type": "string", "maxLength": 128 },
+        "doctorName": { "type": "string", "maxLength": 128 },
+        "department": { "type": "string", "maxLength": 128 },
+        "diagnosis": { "type": "string", "maxLength": 256 },
+        "medicines": { "type": "array" },
+        "refillRequested": { "type": "boolean" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "patientName", "doctorName"]
+    },
+    "VitalsRecord": {
+      "title": "VitalsRecord",
+      "description": "Recorded biometric vitals from optical PPG sensor scan.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "patientName": { "type": "string", "maxLength": 128 },
+        "bpm": { "type": "number" },
+        "spo2": { "type": "number" },
+        "bp": { "type": "string", "maxLength": 32 },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "bpm", "spo2"]
+    },
+    "EmergencyStatus": {
+      "title": "EmergencyStatus",
+      "description": "Global trauma alert beacon and ambulance telemetry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 32 },
+        "isBroadcastActive": { "type": "boolean" },
+        "ambulanceDispatched": { "type": "boolean" },
+        "ambulanceEtaMins": { "type": "number" },
+        "unitCallsign": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "isBroadcastActive"]
+    }
+  },
+  "firestore": {
+    "/hospitals/{hospitalId}": {
+      "schema": { "$ref": "#/entities/Hospital" },
+      "description": "Collection of regional hospital telemetry and live queue statuses."
+    },
+    "/tokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/QueueToken" },
+      "description": "Collection of OPD patient queue booking tokens."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Registered patient and doctor profile records."
+    },
+    "/prescriptions/{prescriptionId}": {
+      "schema": { "$ref": "#/entities/Prescription" },
+      "description": "Patient digital prescriptions and medication compliance tracking."
+    },
+    "/vitals/{vitalsId}": {
+      "schema": { "$ref": "#/entities/VitalsRecord" },
+      "description": "Optical sensor recorded biometric vitals."
+    },
+    "/emergency/{statusId}": {
+      "schema": { "$ref": "#/entities/EmergencyStatus" },
+      "description": "Real-time emergency broadcast state."
+    }
+  }
+}
